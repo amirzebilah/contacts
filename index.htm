@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <!-- <title>Agora Video Fix - Python 3.14</title> -->
+    <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.22.0.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #263780;
+            color: rgb(253, 253, 253);
+            text-align: center;
+        }
+
+
+
+        #video-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+
+        }
+
+        #remote-player {
+            position: fixed;
+            top: 5%;
+            width: 90%;
+            height: 90vh;
+            background: rgb(23, 18, 66);
+            border: 2px solid #444;
+            border-radius: 80px;
+            z-index: -1;
+        }
+
+        #form {
+            position: fixed;
+            padding-top: 70px;
+            bottom: 10px;
+            left: 1%;
+            width: 97%;
+            height: 500px;
+            background-color: #cfd2de;
+            z-index: 4;
+            border-radius: 70px;
+        }
+
+        #local-player {
+            position: fixed;
+            right: 7%;
+            top: 1%;
+            width: 25%;
+            height: 15%;
+            background: rgb(18, 66, 21);
+            border: 2px solid #444;
+            border-radius: 70px;
+        }
+
+        #h {
+            position: fixed;
+            /* top: 30%; */
+            left: 25%;
+            width: 50%;
+            height: 70px;
+            font-size: 40px;
+            border-radius: 20px;
+        }
+
+        #h1 {
+            position: fixed;
+            left: 37%;
+            margin-top: 70px;
+            height: 50px;
+            width: 170px;
+            border-radius: 20px;
+            background-color: #3c2c4e;
+            color: #faf6f6;
+        }
+
+        #status {
+            color: #ffcc00;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>HI HOW are you!</h1>
+
+    <!-- <h2>Agora Stream Status: <span id="status">Waiting for Start...</span></h2> -->
+    <div id="form">
+        <input type="text" id="h">
+        <br>
+        <button onclick="startBasicCall()" id="h1">here</button>
+    </div>
+
+    <div id="video-container">
+
+        <div id="local-player" class="player"></div>
+        <div id="remote-player" class="player"></div>
+    </div>
+
+    <script>
+        let client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+
+        async function startBasicCall() {
+            const b = document.getElementById("h");
+            const b1 = document.getElementById("form");
+            if (b.value != "") {
+                b1.style.display = "none";
+            }
+            // 1. استخدم APP_ID الخاص بمشروع "asd" الظاهر في صورتك
+            const APP_ID = "09b43c40b767463e9f82de1e6085fac4";
+
+            // 2. بما أن المشروع Unsecure، اترك التوكن فارغاً تماماً
+            const TOKEN = null;
+
+            const CHANNEL = b.value;
+
+            // const statusLabel = document.getElementById("status");
+
+            try {
+                // الاستماع للمستخدمين الآخرين
+                client.on("user-published", async (user, mediaType) => {
+                    await client.subscribe(user, mediaType);
+                    if (mediaType === "video") {
+                        user.videoTrack.play("remote-player");
+                    }
+
+                    if (mediaType === "audio") {
+
+                        user.audioTrack.play();
+
+
+                    }
+                });
+
+                // الانضمام بدون توكن
+                await client.join(APP_ID, CHANNEL, TOKEN, null);
+                // statusLabel.innerText = "Connected! Joining with Camera...";
+
+                // تشغيل الكاميرا المحلية
+                const localTracks = await AgoraRTC.createMicrophoneAndCameraTracks();
+                localTracks[1].play("local-player");
+
+                // نشر البث
+                await client.publish(localTracks);
+                // statusLabel.innerText = "Online - Sharing Video";
+                // statusLabel.style.color = "#70ff00";
+
+            } catch (error) {
+                // statusLabel.innerText = "Error: " + error.message;
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+
+</html>
